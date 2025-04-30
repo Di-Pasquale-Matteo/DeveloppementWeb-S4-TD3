@@ -1,6 +1,11 @@
 class GameElement {
     constructor(ligne, colonne, spriteURL) {
-        // à compléter
+        this.ligne = ligne;
+        this.colonne = colonne;
+        this.spriteElement = document.createElement("img");
+        this.spriteElement.classList.add("element");
+        this.spriteElement.src = spriteURL;
+        this.placer(ligne, colonne);
     }
 
     /**
@@ -9,7 +14,10 @@ class GameElement {
      * @param colonne {Number} indice de la colonne où placer l'élément
      */
     placer(ligne, colonne) {
-        // à compléter
+        this.ligne = ligne;
+        this.colonne = colonne;
+        this.spriteElement.style.top = 51 + 20 * ligne + "px";
+        this.spriteElement.style.left = 51 + 20 * colonne + "px";
     }
 
     /**
@@ -17,7 +25,7 @@ class GameElement {
      * Ajoute l'élément (= la balise) dans le <div id="champ">
      */
     afficher() {
-        // à compléter
+        document.getElementById("champ").insertAdjacentElement("beforeend", this.spriteElement);
     }
 
     /**
@@ -25,28 +33,29 @@ class GameElement {
      * Supprime l'élément du <div id="champ">
      */
     cacher() {
-        // à compléter
+        this.spriteElement.remove();
     }
 }
 
 
 class Tresor extends GameElement {
     constructor(colonne) {
-        // à compléter
+        super(0,colonne,"img/tresor.png");
     }
 }
 
 
 class Mine extends GameElement {
     constructor(ligne, colonne) {
-        // à compléter
+        super(ligne,colonne,"img/croix.png");
     }
 }
 
 
 class Personnage extends GameElement {
     constructor(colonne) {
-        // à compléter
+        super(19,colonne, "img/personnage.png");
+        this.score = 200;
     }
 
     /**
@@ -59,7 +68,36 @@ class Personnage extends GameElement {
      * @param dc {Number} déplacement horizontal du joueur (modifie la colonne)
      */
     deplacer(dl, dc) {
-        // à compléter
+        if(dl !== 0) {
+            if (dl === 1){
+                if (this.ligne === 19){
+                    return;
+                }
+                this.ligne++;
+
+            }
+            else {
+                if (this.ligne === 0){
+                    return;
+                }
+                this.ligne--;
+            }
+        } else {
+            if (dc === 1){
+                if (this.colonne === 19){
+                    return;
+                }
+                this.colonne++;
+            }
+            else {
+                if (this.colonne === 0){
+                    return;
+                }
+                this.colonne--;
+            }
+        }
+        this.placer(this.ligne,this.colonne);
+        this.score--;
     }
 
     /**
@@ -68,6 +106,11 @@ class Personnage extends GameElement {
      * @param nbMinesVoisines {Number} nombre de mines dans les cases voisines
      */
     majSprite(nbMinesVoisines) {
-        // à compléter
+        if (nbMinesVoisines > 0){
+            this.spriteElement.src = "img/personnage2.png";
+        }
+        else {
+            this.spriteElement.src = "img/personnage.png";
+        }
     }
 }

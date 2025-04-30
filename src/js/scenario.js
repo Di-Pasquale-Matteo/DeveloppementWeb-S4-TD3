@@ -1,21 +1,35 @@
 /** @type {Jeu} jeu */
 let jeu;  // variable globale représentant le jeu actuel
+/** @type {boolean} gameover */
+let gameover;
 
 document.addEventListener("keydown", function (event) {
-    switch (event.key) {
-        case 'ArrowLeft':
-            // déplacement vers la gauche
-            break;
-        case 'ArrowUp':
-            // déplacement vers le haut
-            break;
-        case 'ArrowRight':
-            // déplacement vers la droite
-            break;
-        case 'ArrowDown':
-            // déplacement vers le bas
-            break;
-        default:
+    if (!gameover) {
+        switch (event.key.toLowerCase()) {
+            case 'q':
+            case 'arrowleft':
+                jeu.personnage.deplacer(0, -1);
+                break;
+            case 'z':
+            case 'arrowup':
+                jeu.personnage.deplacer(-1, 0);
+                break;
+            case 'd':
+            case 'arrowright':
+                jeu.personnage.deplacer(0, 1);
+                break;
+            case 's':
+            case 'arrowdown':
+                jeu.personnage.deplacer(1, 0);
+                break;
+            case 'a':
+                jeu.afficherMines();
+                setTimeout(() => {jeu.cacherMines()}, 1000);
+                jeu.personnage.score-=50;
+                break;
+            default:
+        }
+        miseAJour();
     }
 });
 
@@ -28,7 +42,19 @@ document.addEventListener("keydown", function (event) {
  * - met à jour l'image représentant le joueur
  */
 function miseAJour() {
-    // à compléter
+    document.getElementById("score").textContent = "Score : " + jeu.personnage.score
+    let nbMinesProxi = jeu.nbMinesVoisines();
+    jeu.personnage.majSprite(nbMinesProxi);
+    let message = document.getElementById("message");
+    if (jeu.estGagne()) {
+        message.textContent = "Vous avez gagné ! Score : " + jeu.personnage.score;
+        jeu.afficherMines();
+        gameover = true;
+    } else if (jeu.estPerdu()) {
+        message.textContent = "Vous avez perdu."
+        jeu.afficherMines();
+        gameover = true;
+    } else message.textContent = nbMinesProxi + " mine(s) à proximité";
 }
 
 
@@ -36,10 +62,18 @@ function miseAJour() {
  * Démarre une nouvelle partie
  */
 function nouvellePartie() {
-    // à compléter
+    document.getElementById("champ").innerHTML = "";
+    jeu = new Jeu(.1);
+    gameover = false;
+    miseAJour();
 }
 
 
 window.addEventListener("load", function () {
-    // à compléter
+    nouvellePartie();
+    const lien = document.getElementById("nouvelle-partie");
+    lien.addEventListener("click", function (event) {
+        event.preventDefault();
+        nouvellePartie();
+    });
 });

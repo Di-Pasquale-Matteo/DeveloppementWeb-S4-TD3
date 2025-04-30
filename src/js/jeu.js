@@ -1,20 +1,47 @@
 class Jeu {
     constructor(probaMine) {
-        // à compléter
+        this.tresor = new Tresor(Math.floor(Math.random()*20));
+        this.tresor.afficher();
+        this.personnage = new Personnage(Math.floor(Math.random()*20));
+        this.personnage.afficher();
+        this.minesPos = new Array(20);
+        for (let i = 0; i < 20; i++) {
+            this.minesPos[i] = new Array(20);
+            for (let j = 0; j < 20; j++) {
+                if ((i === 0 && (j>=this.tresor.colonne-1 && j<=this.tresor.colonne+1))
+                || (i === 1 && j === this.tresor.colonne)
+                || (i === 19 && (j>=this.personnage.colonne-1 && j<=this.personnage.colonne+1))
+                || (i === 18 && j === this.personnage.colonne)) {
+                    this.minesPos[i][j] = false;
+                }
+                else {
+                    this.minesPos[i][j] = Math.random() <= probaMine;
+                }
+            }
+        }
     }
 
     /**
      * Affiche toutes les mines
      */
     afficherMines() {
-        // à compléter
+        for (let i = 0; i < 20; i++) {
+            for (let j = 0; j < 20; j++) {
+                if (this.minesPos[i][j]) {
+                    let mine = new Mine(i,j);
+                    mine.afficher();
+                }
+            }
+        }
     }
 
     /**
      * Cache toutes les mines
      */
     cacherMines() {
-        // à compléter
+        document.getElementById("champ").innerHTML = "";
+        this.personnage.afficher();
+        this.tresor.afficher();
     }
 
     /**
@@ -22,7 +49,12 @@ class Jeu {
      * @returns {number} nombre de mines adjacentes à la position du joueur
      */
     nbMinesVoisines() {
-        // à compléter
+        let nbMines = 0;
+        if (this.personnage.ligne !== 19 && this.minesPos[this.personnage.ligne + 1][this.personnage.colonne]) nbMines++;
+        if (this.personnage.ligne !== 0 && this.minesPos[this.personnage.ligne - 1][this.personnage.colonne]) nbMines++;
+        if (this.personnage.colonne !== 19 && this.minesPos[this.personnage.ligne][this.personnage.colonne + 1]) nbMines++;
+        if (this.personnage.colonne !== 0 && this.minesPos[this.personnage.ligne][this.personnage.colonne - 1]) nbMines++;
+        return nbMines;
     }
 
     /**
@@ -30,7 +62,7 @@ class Jeu {
      * @returns {boolean} true si le joueur a gagné (position sur le trésor)
      */
     estGagne() {
-        // à compléter
+        return (this.personnage.ligne === this.tresor.ligne && this.personnage.colonne === this.tresor.colonne);
     }
 
     /**
@@ -38,6 +70,6 @@ class Jeu {
      * @returns {boolean} true si le joueur est positionné sur une mine ou son score est <= 0
      */
     estPerdu() {
-        // à compléter
+        return this.personnage.score <= 0 || this.minesPos[this.personnage.ligne][this.personnage.colonne];
     }
 }
